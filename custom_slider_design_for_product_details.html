@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Product Image Slider with Zoom & Autoplay</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+    <style>
+        .img-magnifier-container-details {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .img-magnifier-glass121 {
+            position: absolute;
+            border: 3px solid #000;
+            border-radius: 50%;
+            cursor: none;
+            width: 150px;
+            height: 150px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .swiper-thumb {
+            margin-top: 15px;
+            /* gap কমানো */
+            display: flex;
+            gap: 5px; /* আগে 10px ছিল */
+        }
+
+        .swiper-slide-thumb img {
+            height: 80px;
+            width: auto;
+            object-fit: contain;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        /* অ্যাক্টিভ থাম্বনেইলে বর্ডার দিন */
+        .swiper-slide-thumb-active img {
+            border-color: #007bff;
+        }
+
+        .swiper-main img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+        
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <div class="img-magnifier-container-details">
+        <div class="swiper swiper-main">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide"><img id="productImage" src="https://i.pinimg.com/736x/06/38/86/063886736b03cca2476ce801af9251af.jpg" class="img-fluid" alt="Product"></div>
+                <div class="swiper-slide"><img src="https://i.pinimg.com/736x/d3/73/2b/d3732b8244c4b627dfb692f345487c2f.jpg" class="img-fluid" alt="Product"></div>
+                <div class="swiper-slide"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQz0OhRA2KcwhPm9d8tBIfiPbahxOwvt_cJk93_SGTgFbBiN3lfuoBbrLUiJMWHMWmCvVI&usqp=CAU" class="img-fluid" alt="Product"></div>
+                <div class="swiper-slide"><img src="https://i.pinimg.com/736x/29/a1/05/29a1057d8453798d1bc90e52c074a871.jpg" class="img-fluid" alt="Product"></div>
+                <div class="swiper-slide"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-V5NAA0p2IY37agieBx06IymSpi4Vuyi1pg&s" class="img-fluid" alt="Product"></div>
+            </div>
+        </div>
+        <div class="swiper swiper-thumb">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide swiper-slide-thumb"><img src="https://i.pinimg.com/736x/06/38/86/063886736b03cca2476ce801af9251af.jpg"></div>
+                <div class="swiper-slide swiper-slide-thumb"><img src="https://i.pinimg.com/736x/d3/73/2b/d3732b8244c4b627dfb692f345487c2f.jpg"></div>
+                <div class="swiper-slide swiper-slide-thumb"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQz0OhRA2KcwhPm9d8tBIfiPbahxOwvt_cJk93_SGTgFbBiN3lfuoBbrLUiJMWHMWmCvVI&usqp=CAU"></div>
+                <div class="swiper-slide swiper-slide-thumb"><img src="https://i.pinimg.com/736x/29/a1/05/29a1057d8453798d1bc90e52c074a871.jpg"></div>
+                <div class="swiper-slide swiper-slide-thumb"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-V5NAA0p2IY37agieBx06IymSpi4Vuyi1pg&s"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+<script>
+    const swiperThumb = new Swiper('.swiper-thumb', {
+        loop: false,
+        spaceBetween: 5,
+        slidesPerView: 3,
+        slideToClickedSlide: true,
+        watchSlidesProgress: true,
+        // active thumb border
+        on: {
+            slideChange: function () {
+                updateActiveThumb(swiperThumb.activeIndex);
+            },
+        },
+    });
+
+    const swiperMain = new Swiper('.swiper-main', {
+        loop: false,
+        spaceBetween: 10,
+        slidesPerView: 1,
+        autoplay: {
+            delay: 3000,
+            disableOnInteraction: false,
+        },
+        thumbs: {
+            swiper: swiperThumb
+        },
+        on: {
+    slideChange: function () {
+        updateActiveThumb(this.activeIndex);
+        setTimeout(() => {
+            refreshMagnifier();
+        }, 100); // 100ms ডিলে দিলে DOM ready হয়ে যায়
+    }
+}
+
+    });
+
+    // থাম্বনেইল active class আপডেট করার জন্য ফাংশন
+    function updateActiveThumb(index) {
+        document.querySelectorAll('.swiper-slide-thumb').forEach((slide, i) => {
+            slide.classList.toggle('swiper-slide-thumb-active', i === index);
+        });
+    }
+
+    // ম্যাগনিফাইয়ার রিফ্রেশ করার জন্য
+    function refreshMagnifier() {
+        const currentImg = document.querySelector('.swiper-main .swiper-slide-active img');
+        if (!currentImg) return;
+
+        magnify(currentImg.id || 'productImage', 2);
+    }
+
+    // ম্যাগনিফাইয়ার ফাংশন
+    function magnify(imgID, zoom) {
+        const existingGlass = document.querySelector(".img-magnifier-glass121");
+        if (existingGlass) existingGlass.remove();
+
+        const img = document.querySelector('.swiper-main .swiper-slide-active img');
+        if (!img) return;
+
+        const glass = document.createElement("DIV");
+        glass.setAttribute("class", "img-magnifier-glass121");
+        img.parentElement.insertBefore(glass, img);
+
+        const bw = 3, w = glass.offsetWidth / 2, h = glass.offsetHeight / 2;
+
+        glass.style.backgroundImage = `url('${img.src}')`;
+        glass.style.backgroundRepeat = "no-repeat";
+        glass.style.backgroundSize = `${img.width * zoom}px ${img.height * zoom}px`;
+
+        function getCursorPos(e) {
+            const a = img.getBoundingClientRect();
+            const x = e.pageX - a.left - window.pageXOffset;
+            const y = e.pageY - a.top - window.pageYOffset;
+            return { x, y };
+        }
+
+        function moveMagnifier(e) {
+            e.preventDefault();
+            const pos = getCursorPos(e);
+            let x = pos.x, y = pos.y;
+
+            if (x > img.width - (w / zoom)) x = img.width - (w / zoom);
+            if (x < w / zoom) x = w / zoom;
+            if (y > img.height - (h / zoom)) y = img.height - (h / zoom);
+            if (y < h / zoom) y = h / zoom;
+
+            glass.style.left = (x - w) + "px";
+            glass.style.top = (y - h) + "px";
+            glass.style.backgroundPosition = `-${(x * zoom) - w + bw}px -${(y * zoom) - h + bw}px`;
+        }
+
+        glass.addEventListener("mousemove", moveMagnifier);
+        img.addEventListener("mousemove", moveMagnifier);
+        glass.addEventListener("touchmove", moveMagnifier);
+        img.addEventListener("touchmove", moveMagnifier);
+    }
+
+    window.onload = function () {
+        updateActiveThumb(0);
+        magnify("productImage", 2);
+    };
+</script>
+</body>
+</html>
